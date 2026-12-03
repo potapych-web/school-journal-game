@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Моя школа — электронный журнал</title>
+<style>*{box-sizing:border-box;margin:0;padding:0}
+:root{--ink:#1e293b;--sub:#64748b;--acc:#2563eb;--line:#dfe7f2;--soft:#f7faff}
+body{font-family:'Segoe UI',system-ui,-apple-system,Arial,sans-serif;background:linear-gradient(160deg,#f4f7fc 0%,#eef1fb 55%,#f5f8fa 100%);color:var(--ink);min-height:100vh}
+.wrap{max-width:1100px;margin:0 auto;padding:0 20px}
+header{background:linear-gradient(120deg,#1e3a8a,#2563eb 55%,#3b82f6);color:#fff;padding:16px 0;box-shadow:0 6px 22px rgba(30,58,138,.25);position:sticky;top:0;z-index:40}
+.bar-inner{display:flex;align-items:center;gap:14px}
+.brand{font-size:21px;font-weight:800;letter-spacing:.3px}
+#who{margin-left:auto;font-size:14px;opacity:.95;text-align:right}
+#btnOut{display:none;background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.45);border-radius:22px;padding:7px 16px;font-weight:600;font-size:14px}
+#btnOut:hover{background:rgba(255,255,255,.3)}
+button{cursor:pointer;font-family:inherit;transition:background .15s,border-color .15s,box-shadow .15s,transform .12s}
+.btn{background:#fff;color:#1d4ed8;border:1px solid #cfe1f8;border-radius:22px;padding:8px 18px;font-weight:600}
+.btn:hover{background:#f2f7fe;border-color:#a3c4f2}
+.btn.prime{background:linear-gradient(120deg,#2563eb,#60a5fa);border-color:transparent;color:#fff;box-shadow:0 4px 14px rgba(37,99,235,.25)}
+.btn.prime:hover{box-shadow:0 6px 18px rgba(37,99,235,.35);transform:translateY(-1px)}
+.btn.red{color:#c2413b;border-color:#f2d3cf}
+.btn.red:hover{background:#fdf2f0}
+.btn.sm{padding:5px 12px;font-size:13px}
+.btn.wide{width:100%}
+main{padding:8px 0 44px}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 2px 14px rgba(30,58,138,.07);padding:20px;margin:16px 0}
+.clsgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px;align-items:start}
+.clsgrid .card{margin:0}
+h1{font-size:26px;margin-bottom:4px}
+h2{font-size:20px;margin-bottom:10px}
+h3{font-size:17px;margin-bottom:10px}
+.sub{color:var(--sub);margin-bottom:14px}
+.hint{color:#8a95a6;font-size:13px;margin-top:6px}
+.cloud-badge{position:fixed;right:10px;bottom:10px;color:#fff;font-size:12px;padding:6px 12px;border-radius:20px;z-index:99;box-shadow:0 2px 8px rgba(0,0,0,.2);display:none}
+.err{color:#c2413b;font-size:14px;margin-top:8px;font-weight:600}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
+.tab{padding:8px 18px;border-radius:22px;background:#fff;border:1px solid #cfe1f8;font-weight:600;color:#1d4ed8;font-size:14px}
+.tab:hover{background:#f2f7fe;transform:translateY(-1px)}
+.tab.active{background:linear-gradient(120deg,#2563eb,#60a5fa);color:#fff;border-color:transparent;box-shadow:0 4px 12px rgba(37,99,235,.25)}
+.tab.out{margin-left:auto;color:#c2413b;border-color:#f2d3cf}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.row input,.row select{min-width:0}
+input,select,textarea{padding:9px 12px;border:1px solid #dde5ef;border-radius:10px;font:inherit;background:#fff}
+input:focus,select:focus,textarea:focus{outline:2px solid #a8c7f5;border-color:#a8c7f5}
+input[type=checkbox]{width:18px;height:18px}
+table{width:100%;border-collapse:collapse}
+th,td{padding:9px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle;font-size:14px}
+th{color:var(--sub);font-weight:600;font-size:13px}
+.badge{background:#e6eefb;color:#1d4ed8;border-radius:12px;padding:3px 12px;font-size:13px;font-weight:600;display:inline-block}
+.chip{background:#eff4fd;border-radius:12px;padding:3px 12px;font-size:13px;display:inline-block;margin:2px 4px 2px 0}
+.item{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:10px 0;background:var(--soft)}
+.item:hover{border-color:#b6d4f8}
+.item b{font-size:15px}
+.g{color:#1e3a8a;font-weight:700}
+.gempty{color:#c2cbd8}
+.gbtn{width:30px;height:30px;border-radius:8px;border:1px solid #cfe1f8;background:#f2f7fe;color:#1d4ed8;font-weight:700;font-size:13px}
+.gbtn:hover{background:#e3edfd}
+.gbtn.sel{background:#2563eb;color:#fff;border-color:#2563eb}
+.hw{background:#fdf7e3;border-radius:10px;padding:6px 10px;margin-top:5px;font-size:14px}
+.lrow{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid #eff3f8}
+.lrow:last-child{border-bottom:none}
+.lrow .g,.lrow .gempty{margin-top:2px}
+.work{color:#1d4ed8;font-size:13px;font-weight:600}
+.wnav{display:flex;align-items:center;gap:12px;margin:6px 0 2px}
+.wnav b{font-size:15px}
+.checks{max-height:280px;overflow:auto;border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0}
+.checks label{display:inline-flex;align-items:center;gap:6px;margin:4px 12px 4px 0;cursor:pointer}
+.modal{position:fixed;inset:0;background:rgba(15,30,60,.45);display:flex;align-items:center;justify-content:center;z-index:50}
+.modal.hidden{display:none}
+.modal-box{background:#fff;border-radius:18px;padding:22px;max-width:560px;width:92%;max-height:85vh;overflow:auto;box-shadow:0 12px 34px rgba(15,30,60,.3);animation:pop .18s ease}
+@keyframes pop{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
+.login{max-width:440px;margin:56px auto 0}
+.avatar{font-size:40px;margin-bottom:6px}
+.subject-pick{display:flex;gap:8px;align-items:center}
+.pill-list{display:flex;flex-wrap:wrap;gap:8px}
+.pill{background:#eff4fd;border-radius:20px;padding:6px 14px;font-size:14px;display:inline-flex;align-items:center;gap:8px}
+.pill button{background:none;border:none;color:#c2413b;font-weight:700}
+.daycol{min-width:150px}
+.big{font-size:16px}
+.jwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.jgrid{border-collapse:collapse;white-space:nowrap}
+.jgrid th,.jgrid td{border:1px solid #e3eaf3;padding:3px 5px;text-align:center;font-size:13px}
+.jgrid th{background:#f0f5fd;font-weight:600}
+.jgrid .name{min-width:170px;text-align:left;position:sticky;left:0;background:#fff;z-index:1}
+.jgrid th.name{background:#f0f5fd}
+.jgrid td[tabindex]{cursor:pointer}
+.jgrid td[tabindex]:hover{background:#f2f7fe}
+.jgrid td[tabindex]:focus{outline:2px solid #93c5fd;outline-offset:-2px}
+.th-d{cursor:pointer;min-width:52px}
+.th-d:hover{background:#e4eefb}
+.hwflag{color:#d97706;font-weight:700;font-size:12px}
+.fcol{background:#f8faff}
+#gpick{position:fixed;z-index:100;background:#fff;border:1px solid #cfe1f8;border-radius:12px;box-shadow:0 6px 20px rgba(30,58,138,.28);padding:8px;display:flex;gap:6px;align-items:center}
+#gpinp{width:52px;height:34px;text-align:center;font-weight:700;border:1px solid #dde5ef;border-radius:10px}
+.clshead{display:flex;align-items:center;gap:8px;cursor:pointer;user-select:none;padding:2px 0 10px}
+.clshead .caret{display:inline-block;transition:transform .18s;color:#60a5fa;font-size:13px}
+.clsbox.folded .caret{transform:rotate(-90deg)}
+.clsbox.folded .clsbody{display:none}
+.clsbody{border-top:1px solid var(--line);padding-top:6px}
+.g-orange{color:#ea580c;font-weight:700}
+td.draftcell{outline:2px solid #2563eb;background:#dbeafe}
+.card.myday{border-color:#3b82f6;background:#f0f7ff}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1e3a8a;color:#fff;padding:10px 16px;border-radius:10px;opacity:0;pointer-events:none;transition:opacity .3s;z-index:99;max-width:90%;text-align:center}
+#toast.show{opacity:1}
+@media(max-width:640px){
+ .wrap{padding:0 10px}
+ .card{padding:14px}
+ th,td{padding:7px 5px;font-size:13px}
+ .g,.gempty{font-size:13px}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap bar-inner">
+ <div class="brand">📚 Моя школа</div>
+ <div id="who"></div>
+ <button id="btnOut" onclick="logout()">Выйти</button>
+</div></header>
+<main id="app" class="wrap"></main>
+<div id="modal" class="modal hidden" onclick="if(event.target===this)closeModal()"><div class="modal-box" id="modalBox"></div></div>
+<script>
+'use strict';
+const ADMIN='222456';
+const DAYS=['Понедельник','Вторник','Среда','Четверг','Пятница','Суббота'];
+const GRADES=['5','4','3','2','1','Н'];
+const TNUM=['I','II','III','IV'];
+
+function seed(){
+ const s1={id:'s1',name:'Иванов Иван',cls:'5А',code:'555666'};
+ const s2={id:'s2',name:'Петров Пётр',cls:'5А',code:'666777'};
+ return {
+  subjects:['Русский язык','Литература','Английский язык','Немецкий язык','Французский язык','Математика','Алгебра','Геометрия','Вероятность и статистика','Информатика','Физика','Химия','Биология','География','Экология','Астрономия','История','Обществознание','Право','Экономика','ОДНКНР','ОБЗР','ИЗО','Музыка','МХК','Технология (труд)','Физическая культура','Черчение','Индивидуальный проект'],
+  classes:['1А','1Б','1В','2А','2Б','2В','3А','3Б','3В','4А','4Б','4В','5А','5Б','5В','6А','6Б','6В','7А','7Б','7В','8А','8Б','8В','9А','9Б','9В','10','11'],
+  students:[s1,s2],
+  teachers:[{id:'t1',name:'Петрова Анна Александровна',code:'111222',subjects:['Математика'],classes:['5А']}],
+  parents:[{id:'p1',name:'Смирнова Ольга Викторовна',child:'s1',code:'333444'}],
+  grades:{},lessons:{},terms:[{n:1,start:'2026-09-01',end:'2026-10-26'},{n:2,start:'2026-11-04',end:'2026-12-29'},{n:3,start:'2027-01-12',end:'2027-03-22'},{n:4,start:'2027-04-01',end:'2027-05-25'}],allowFinal:false,closedTerms:[],finals:{},curTerm:null,
+  schedule:{},
+  session:null,loginRole:'admin'
+ };
+}
+function load(){try{const d=JSON.parse(localStorage.getItem('ms_journal_v6'));if(d&&d.subjects)return d}catch(e){}return seed()}
+function save(){DB._ts=Date.now();saveLocal()}
+function saveLocal(){try{localStorage.setItem('ms_journal_v6',JSON.stringify(DB))}catch(e){}}
+let DB=load();DB._ts=DB._ts||0;
+if(!DB.classesFull){const cls=seed().classes;cls.forEach(c=>{if(!DB.classes.includes(c))DB.classes.push(c)});DB.classes.sort(byClass);DB.classesFull=true;save();}
+if(!DB.terms){DB.terms=seed().terms;DB.allowFinal=false;DB.closedTerms=[];DB.finals={};computeTerm();save();}
+else if(DB.curTerm==null)computeTerm();
+if(!DB.years){DB.years={};save()}
+if(DB.allowYear===undefined){DB.allowYear=false;save()}
+if(!DB.schedClean){const demo5a={1:['Математика','Русский язык'],2:['Литература']};if(DB.schedule['5А']&&JSON.stringify(DB.schedule['5А'])===JSON.stringify(demo5a))delete DB.schedule['5А'];DB.schedClean=true;save()}
+if(DB.teachers.some(t=>t['subject']&&!t.subjects)){DB.teachers.forEach(t=>{t.subjects=t.subjects||[];if(t['subject']&&!t.subjects.includes(t['subject']))t.subjects.push(t['subject']);delete t['subject']});save()}
+
+function genCode(){let c;do{c=''+(10000000+Math.floor(Math.random()*90000000))}while(c===ADMIN||DB.students.concat(DB.teachers,DB.parents).some(u=>u.code===c));return c}
+function uid(){return 'x'+Date.now().toString(36)+Math.floor(Math.random()*1e4).toString(36)}
+function esc(s){return (s||'').replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]))}
+function toast(msg){let t=document.getElementById('toast');if(!t){t=document.createElement('div');t.id='toast';document.body.appendChild(t)}t.className='toast';t.id='toast';t.textContent=msg;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),4500)}
+function findUser(){const s=DB.session;if(!s)return null;
+ if(s.role==='teacher')return DB.teachers.find(t=>t.id===s.id);
+ if(s.role==='parent')return DB.parents.find(p=>p.id===s.id);
+ if(s.role==='student')return DB.students.find(t=>t.id===s.id);return null}
+function today(){const d=new Date();return iso(d)}
+function iso(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function fmtDate(s){const p=s.split('-');return p[2]+'.'+p[1]}
+function monday(off){const d=new Date();const day=(d.getDay()+6)%7;d.setDate(d.getDate()-day+off*7);return d}
+function byClass(a,b){const pa=a.match(/\d+/),pb=b.match(/\d+/);return (pa?+pa[0]:0)-(pb?+pb[0]:0)||a.localeCompare(b,'ru')}
+function modal(html){document.getElementById('modalBox').innerHTML=html;document.getElementById('modal').classList.remove('hidden')}
+function closeModal(){document.getElementById('modal').classList.add('hidden')}
+function gcls(v){if(v==='Н/А'||v==='Н')return 'g-orange';return ''}
+function gcell(v){return v?'<span class="g '+gcls(v)+'">'+esc(v)+'</span>':'<span class="gempty">·</span>'}
+function absCount(cls,sid,subj,term){let n=0;for(const k in DB.grades){const p=k.split('|');if(p[0]!==cls||p[3]!==sid)continue;if(subj&&p[2]!==subj)continue;if(p[1]<term.start||p[1]>term.end)continue;if(DB.grades[k]&&DB.grades[k].g==='Н')n++}return n}
+function absPlural(n){const m=n%100,d=n%10;if(m>=11&&m<=14)return 'уроков';if(d===1)return 'урок';if(d>=2&&d<=4)return 'урока';return 'уроков'}
+function absSummary(sid,term){let total=0,by={};for(const k in DB.grades){const p=k.split('|');if(p[3]!==sid||!DB.grades[k]||DB.grades[k].g!=='Н')continue;if(p[1]<term.start||p[1]>term.end)continue;total++;by[p[2]]=(by[p[2]]||0)+1}return {total:total,by:by}}
+
+function avgOf(list){const nums=[];list.forEach(g=>{if(!g)return;String(g).split('/').forEach(p=>{const n=parseInt(p,10);if(n>=1&&n<=5)nums.push(n)})});if(!nums.length)return '';return String(Math.round(nums.reduce((a,b)=>a+b,0)/nums.length*100)/100)}
+
+function render(){
+ const app=document.getElementById('app'),who=document.getElementById('who'),out=document.getElementById('btnOut');
+ const s=DB.session;
+ if(s){
+  const u=findUser();
+  who.textContent=(s.role==='admin'?'Администратор':(u?u.name:''))+(s.role==='student'&&u?' · '+u.cls:'');
+  out.style.display='inline-block';
+ }else{who.textContent='';out.style.display='none'}
+ if(!s)return renderLogin();
+ if(s.role==='admin')return renderAdmin();
+ if(s.role==='teacher')return renderTeacher();
+ if(s.role==='parent')return renderParent();
+ if(s.role==='student')return renderStudent();
+}
+
+/* ===== ВХОД ===== */
+function setRole(r){DB.loginRole=r;save();renderLogin()}
+function renderLogin(){
+ const roles=[['admin','Администратор'],['teacher','Учитель'],['parent','Родитель'],['student','Ученик']];
+ app.innerHTML='<div class="card login"><div class="avatar">📚</div><h1>Моя школа</h1><p class="sub">Электронный журнал для игры</p>'
+ +'<div class="tabs">'+roles.map(r=>'<button class="tab '+(DB.loginRole===r[0]?'active':'')+'" onclick="setRole(\''+r[0]+'\')">'+r[1]+'</button>').join('')+'</div>'
+ +'<input id="codeIn" type="password" maxlength="10" inputmode="numeric" placeholder="Код доступа" style="width:100%" onkeydown="if(event.key===\'Enter\')doLogin()">'
+ +'<button class="btn prime wide" style="margin-top:12px" onclick="doLogin()">Войти</button>'
+ +'<p class="hint">Код доступа выдаёт администратор.</p>'+'<p class="hint>Данные хранятся на этом устройстве.</p><div id="lerr" class="err"></div></div>';
+ document.getElementById('codeIn').focus();
+}
+function doLogin(){
+ const code=document.getElementById('codeIn').value.trim(),err=document.getElementById('lerr'),r=DB.loginRole;
+ if(r==='admin'&&code===ADMIN){DB.session={role:'admin'};save();return render()}
+ let u=null;
+ if(r==='teacher')u=DB.teachers.find(t=>t.code===code);
+ if(r==='parent')u=DB.parents.find(p=>p.code===code);
+ if(r==='student')u=DB.students.find(t=>t.code===code);
+ if(u){DB.session={role:r,id:u.id};save();render()}
+ else err.textContent='Неверный код. Проверьте роль и попробуйте ещё раз.';
+}
+function logout(){DB.session=null;save();render()}
+
+/* ===== АДМИН ===== */
+let aTab='teachers',scCls='',scDay='1';
+function setATab(t){aTab=t;renderAdmin()}
+function renderAdmin(){
+ const tabs=[['teachers','Учителя'],['classes','Классы'],['students','Ученики'],['parents','Родители'],['subjects','Предметы'],['schedule','Расписание'],['terms','Четверти'],['monit','Журналы']];
+ app.innerHTML='<div class="tabs">'+tabs.map(t=>'<button class="tab '+(aTab===t[0]?'active':'')+'" onclick="setATab(\''+t[0]+'\')">'+t[1]+'</button>').join('')
+ +'<button class="tab out" onclick="logout()">Выйти</button></div><div id="atab"></div>';
+ renderATab();
+}
+function renderATab(){
+ const el=document.getElementById('atab');
+ if(aTab==='teachers'){
+  el.innerHTML='<div class="card"><h3>➕ Новый учитель</h3>'
+  +'<div class="row"><input id="tName" placeholder="ФИО учителя" style="flex:1;min-width:200px">'
+  +'<button class="btn prime" onclick="addTeacher()">Добавить</button></div>'
+  +'<p class="hint">После ввода ФИО откроется окно, где учителю назначаются предметы (до 10) и классы преподавания (до 15).</p></div>'
+  +'<div class="card"><h3>🧑‍🏫 Учителя ('+DB.teachers.length+')</h3>'
+  +(DB.teachers.length?DB.teachers.map(t=>'<div class="item"><b>'+esc(t.name)+'</b>'
+   +'<div class="hint">Код входа: <b style="color:#1d4ed8;font-size:15px">'+t.code+'</b> · предметов: '+t.subjects.length+' из 10 · классов: '+t.classes.length+' из 15</div>'
+   +'<div>'+(t.subjects.length?t.subjects.map(s=>'<span class="chip">'+esc(s)+'</span>').join(''):'<span class="hint">предметы не назначены</span>')+'</div>'
+   +'<div>'+(t.classes.length?t.classes.map(c=>'<span class="chip">'+esc(c)+'</span>').join(''):'<span class="hint">классы не назначены</span>')+'</div>'
+   +'<div class="row" style="margin:8px 0 0"><button class="btn sm" onclick="editTeacher(\''+t.id+'\')">✎ Изменить предметы и классы</button><button class="btn sm red" onclick="delTeacher(\''+t.id+'\')">✕ Удалить</button></div></div>').join(''):'<p class="hint">Пока никого нет.</p>')+'</div>';
+ }
+ if(aTab==='classes'){
+  el.innerHTML='<div class="card"><h3>🏫 Классы ('+DB.classes.length+')</h3>'
+  +'<button class="btn prime" onclick="addClassesModal()">＋ Добавить классы</button>'
+  +'<p class="hint">Классы вписываются в отдельном окне через запятую, например: <b>5А, 5Б, 6В</b>. Литера — русская буква (А, Б, В, Г и т. д.), регистр не важен.</p></div>'
+  +'<div class="card"><div class="pill-list">'+(DB.classes.length?DB.classes.map(c=>'<span class="pill">'+esc(c)+' <button title="Удалить класс" onclick="delClass(\''+esc(c)+'\')">✕</button></span>').join(''):'<span class="hint">Классов пока нет.</span>')+'</div></div>';
+ }
+ if(aTab==='students'){
+ const groups=DB.classes.map(c=>({c:c,sts:DB.students.filter(s=>s.cls===c)}));
+ const orph=DB.students.filter(s=>!DB.classes.includes(s.cls));
+ const item=s=>'<div class="item"><b>'+esc(s.name)+'</b><br><span class="hint">Код входа: <b style="color:#1d4ed8;font-size:15px">'+s.code+'</b></span>'
+  +'<div class="row" style="margin:8px 0 0"><button class="btn sm" onclick="moveStudent(\''+s.id+'\')">✎ Перевести в другой класс</button><button class="btn sm red" onclick="delStudent(\''+s.id+'\')">✕ Удалить</button></div></div>';
+ el.innerHTML='<div class="card"><h3>🎓 Ученики ('+DB.students.length+')</h3>'
+  +'<div class="row"><button class="btn prime" onclick="bulkStudents()">👥 Ученики во все классы</button>'
+  +'<button class="btn" onclick="foldAll(1)">Свернуть все</button><button class="btn" onclick="foldAll(0)">Развернуть все</button></div>'
+  +'<p class="hint">Каждый класс — сворачиваемая ячейка: клик по заголовку класса сворачивает и разворачивает список. В ячейке — кнопка добавления и поле для вставки списка сразу всему классу.</p></div>'
+ +'<div class="clsgrid">'+groups.map(g=>{
+   const open=!foldCls[g.c];
+   return '<div class="card clsbox'+(open?'':' folded')+'"><div class="clshead" onclick="toggleCls(\''+g.c+'\')"><span class="caret">▼</span><h3 style="margin:0;flex:1">🏫 Класс '+esc(g.c)+' · '+g.sts.length+' уч.</h3>'
+   +'<button class="btn prime sm" onclick="event.stopPropagation();addStudent(\''+g.c+'\')">＋ Добавить</button></div>'
+   +'<div class="clsbody">'+(g.sts.length?g.sts.map(item).join(''):'<p class="hint">Пока никого нет.</p>')+'</div></div>';
+  }).join('')+'</div>'
+ +(orph.length?'<div class="card"><h3>❓ Без класса · '+orph.length+'</h3>'+orph.map(item).join('')+'</div>':'');
+}
+
+ if(aTab==='parents'){
+ const groups=DB.classes.map(c=>({c:c,ps:DB.parents.filter(p=>{const ch=DB.students.find(s=>s.id===p.child);return ch&&ch.cls===c})}));
+ const nochild=DB.parents.filter(p=>!DB.students.find(s=>s.id===p.child));
+ const item=p=>{const ch=DB.students.find(s=>s.id===p.child);return '<div class="item"><b>'+esc(p.name)+'</b><br><span class="hint">Ребёнок: <b>'+esc(ch?ch.name:'—')+'</b> · Код входа: <b style="color:#1d4ed8;font-size:15px">'+p.code+'</b></span>'
+  +'<div class="row" style="margin:8px 0 0"><button class="btn sm" onclick="editParent(\''+p.id+'\')">✎ Изменить ребёнка</button><button class="btn sm red" onclick="delParent(\''+p.id+'\')">✕ Удалить</button></div></div>'};
+ el.innerHTML='<div class="card"><h3>👪 Родители ('+DB.parents.length+')</h3>'
+  +'<div class="row"><button class="btn prime" onclick="bulkParents()">👪 Родители во все классы</button>'
+  +'<button class="btn" onclick="foldAll(1)">Свернуть все</button><button class="btn" onclick="foldAll(0)">Развернуть все</button></div>'
+  +'<p class="hint">Каждый класс — сворачиваемая ячейка: в ней родители детей этого класса и кнопка добавления.</p></div>'
+ +'<div class="clsgrid">'+groups.map(g=>{
+   const open=!foldCls[g.c];
+   return '<div class="card clsbox'+(open?'':' folded')+'"><div class="clshead" onclick="toggleCls(\''+g.c+'\')"><span class="caret">▼</span><h3 style="margin:0;flex:1">🏫 Класс '+esc(g.c)+' · '+g.ps.length+' род.</h3>'
+   +'<button class="btn prime sm" onclick="event.stopPropagation();addParent(\''+g.c+'\')">＋ Добавить</button></div>'
+   +'<div class="clsbody">'+(g.ps.length?g.ps.map(item).join(''):'<p class="hint">Пока никого нет.</p>')+'</div></div>';
+  }).join('')+'</div>'
+ +(nochild.length?'<div class="card"><h3>❓ Без ребёнка · '+nochild.length+'</h3>'+nochild.map(item).join('')+'</div>':'');
+}
+
+ if(aTab==='monit')renderMonitTab();
+if(aTab==='subjects'){
+  el.innerHTML='<div class="card"><h3>📚 Предметы</h3><div class="row"><input id="sbNew" placeholder="Название предмета" style="flex:1;min-width:200px"><button class="btn prime" onclick="addSubject()">Добавить</button></div>'
+  +'<div class="pill-list">'+DB.subjects.map(s=>'<span class="pill">'+esc(s)+' <button onclick="delSubject(\''+esc(s)+'\')">✕</button></span>').join('')+'</div>'
+  +'<p class="hint">Удаление предмета убирает его и у учителей, и из расписания.</p></div>';
+ }
+ if(aTab==='schedule'){
+  if(!scCls)scCls=DB.classes[0]||'';
+  const sched=(DB.schedule[scCls]||{})[scDay]||[];
+  el.innerHTML='<div class="card"><h3>🗓 Расписание</h3><div class="row">'
+  +'<select id="scCls" onchange="scCls=this.value;renderATab()">'+DB.classes.map(c=>'<option '+(c===scCls?'selected':'')+'>'+esc(c)+'</option>').join('')+'</select>'
+  +'<select id="scDay" onchange="scDay=this.value;renderATab()">'+DAYS.map((d,i)=>'<option value="'+(i+1)+'" '+(String(i+1)===scDay?'selected':'')+'>'+d+'</option>').join('')+'</select></div>'
+  +(DB.classes.length?(sched.length?'<ol style="margin:10px 0 10px 20px">'+sched.map((les,i)=>{const s=typeof les==='string'?les:(les&&les.s||'');const tid=(les&&les.t)?les.t:'';const tn=tid?((DB.teachers.find(x=>x.id===tid)||{}).name||''):'';
+return '<li style="margin:6px 0">'+esc(s)+(tn?' — <b>'+esc(tn)+'</b>':' — <span class="hint">учитель не назначен</span>')+' <button class="btn sm" onclick="pickLessonTeacher('+i+')">✏ учитель</button> <button class="btn sm red" onclick="delLesson('+i+')">✕</button></li>'}).join('')+'</ol>':'<p class="hint">В этот день уроков нет.</p>')
+   :'<p class="hint">Сначала добавьте классы во вкладке «Классы».</p>')
+  +'<div class="row"><select id="scSubj">'+DB.subjects.map(s=>'<option>'+esc(s)+'</option>').join('')+'</select><select id="scTch"><option value="">— учитель —</option>'+DB.teachers.map(t=>'<option value="'+t.id+'">'+esc(t.name)+'</option>').join('')+'</select><button class="btn prime" onclick="addLesson()">＋ Добавить урок</button></div></div>';
+ }
+ if(aTab==='terms'){
+  const cur=curTermIdx();
+  el.innerHTML='<div class="card"><h3>✅ Четверти</h3>'
+  +'<p class="hint">Сейчас идёт <b>'+TNUM[cur]+' четверть</b> ('+fmtDate(DB.terms[cur].start)+' — '+fmtDate(DB.terms[cur].end)+').</p>'
+  +DB.terms.map((t,i)=>{
+   const ro=termReadonly(i);
+   const st=i<cur?'<span class="badge">завершена</span>':(i===cur?'<span class="badge" style="background:#2f9e63">текущая</span>':'<span class="badge">впереди</span>');
+   let ctl;
+   if(ro)ctl='<p class="hint" style="margin:8px 0 0">Четверть закрыта — итоговые оценки больше не выставить, только посмотреть.</p>';
+   else if(i===cur)ctl='<div class="row" style="margin:8px 0 0"><span class="hint" style="margin:0">Итоговые оценки за четверть:</span>'
+    +'<button class="btn sm '+(DB.allowFinal?'':'prime')+'" onclick="toggleFinal()">'+(DB.allowFinal?'✕ Запретить':'✓ Разрешить')+'</button>'
+    +'<span class="badge">'+(DB.allowFinal?'выставляются':'выключены')+'</span>'
+    +'<button class="btn sm red" style="margin-left:auto" onclick="closeTerm()">Четверть завершена →</button></div>'
+    +(DB.allowFinal?'<p class="hint" style="margin:6px 0 0">Учителя видят графу «Итог» — можно выставлять итоговые оценки за четверть.</p>':'');
+   else ctl='<p class="hint" style="margin:8px 0 0">Управление итоговыми оценками появится, когда четверть станет текущей.</p>';
+   return '<div class="item"><div class="row"><b>'+TNUM[i]+' четверть</b>'+st+'</div>'
+   +'<div class="row" style="margin-top:6px"><input type="date" value="'+t.start+'" onchange="setTerm('+i+',\'start\',this.value)"><span class="hint">—</span>'
+   +'<input type="date" value="'+t.end+'" onchange="setTerm('+i+',\'end\',this.value)"></div>'
+   +ctl+'</div>';
+  }).join('')
+  +'<div class="item"><div class="row"><b>Годовые оценки</b><span class="badge">'+(DB.allowYear?'выставляются':'выключены')+'</span></div>'
+  +'<div class="row" style="margin-top:6px"><span class="hint" style="margin:0">Итоговая оценка за весь учебный год:</span>'
+  +'<button class="btn sm '+(DB.allowYear?'':'prime')+'" onclick="toggleYear()">'+(DB.allowYear?'✕ Запретить':'✓ Разрешить')+'</button></div>'
+  +'<p class="hint" style="margin:6px 0 0">Когда включено, у учителей в клеточном журнале появляется графа «Год».</p></div>'
+  +'<p class="hint">После завершения четверти журнал переходит на следующую, а завершённую можно только посмотреть — оценки и темы в ней не редактируются.</p></div>';
+ }
+}
+let foldCls={};
+function toggleCls(c){foldCls[c]=!foldCls[c];renderATab()}
+function foldAll(v){DB.classes.forEach(c=>{foldCls[c]=!!v});renderATab()}
+function bulkStudents(){
+ modal('<h3>👥 Ученики во все классы</h3><p class="hint">В поле каждого класса введите ФИО — по одному на строку (можно через запятую). Нумерацию вида «1.» журнал срежет сам. Коды входа сгенерируются автоматически.</p>'
+ +'<div style="max-height:46vh;overflow:auto;margin:10px 0">'+DB.classes.map(c=>'<div class="row" style="margin:6px 0"><span class="chip" style="min-width:56px;text-align:center;flex:none">'+esc(c)+'</span><input id="bs-'+c+'" placeholder="ФИО через Enter, например: Иванов Иван" style="flex:1;min-width:180px"></div>').join('')+'</div>'
+ +'<div class="row"><button class="btn prime" onclick="doBulkStudents()">Добавить всех</button><button class="btn" onclick="closeModal()">Отмена</button></div><div id="bulkErr" class="err"></div>');
+}
+function doBulkStudents(){
+ let total=0;
+ DB.classes.forEach(c=>{
+  const inp=document.getElementById('bs-'+c);if(!inp)return;
+  inp.value.split(/[\n,;]+/).map(x=>x.replace(/^\s*\d+[.)]\s*/,'').trim()).filter(Boolean).forEach(n=>{DB.students.push({id:uid(),name:n,cls:c,code:genCode()});total++});
+ });
+ if(!total){document.getElementById('bulkErr').textContent='Введите хотя бы одно ФИО.';return}
+ save();closeModal();renderATab();
+}
+function bulkParents(){
+ modal('<h3>👪 Родители во все классы</h3><p class="hint">В поле каждого класса вводите строки вида: <b>ФИО родителя — ФИО ребёнка</b> (разделитель: тире, двоеточие или вертикальная черта). Если в классе только один ученик, достаточно одного ФИО родителя.</p>'
+ +'<div style="max-height:46vh;overflow:auto;margin:10px 0">'+DB.classes.map(c=>{
+   const kids=DB.students.filter(s=>s.cls===c);
+   const ph=kids.length?('Иванова Анна — '+kids[0].name+'; ...'):'в классе нет учеников';
+   return '<div class="row" style="margin:6px 0"><span class="chip" style="min-width:56px;text-align:center;flex:none">'+esc(c)+'</span><input id="bp-'+c+'" placeholder="'+esc(ph)+'" style="flex:1;min-width:180px"'+(kids.length?'':' disabled')+'></div>';
+  }).join('')+'</div>'
+ +'<div class="row"><button class="btn prime" onclick="doBulkParents()">Добавить всех</button><button class="btn" onclick="closeModal()">Отмена</button></div><div id="bulkPErr" class="err"></div>');
+}
+function doBulkParents(){
+ let total=0;const probs=[];
+ DB.classes.forEach(c=>{
+  const inp=document.getElementById('bp-'+c);if(!inp||!inp.value)return;
+  inp.value.split(/[\n;]+/).map(x=>x.trim()).filter(Boolean).forEach(line=>{
+   const kids=DB.students.filter(s=>s.cls===c);
+   let pname='',ch=null;
+   const parts=line.split(/\s*[—:|]\s*|\s+-\s+/);
+   if(parts.length>=2){pname=parts[0].trim();const cname=parts.slice(1).join(' — ').trim();ch=kids.find(s=>s.name===cname)||kids.find(s=>s.name.toLowerCase()===cname.toLowerCase())}
+   else{pname=line;if(kids.length===1)ch=kids[0]}
+   if(!pname)return;
+   if(!ch){probs.push(c+': «'+pname+'» — ребёнок не найден');return}
+   DB.parents.push({id:uid(),name:pname,child:ch.id,code:genCode()});total++;
+  });
+ });
+ if(!total&&!probs.length){document.getElementById('bulkPErr').textContent='Введите хотя бы одного родителя.';return}
+ if(total){save();closeModal();renderATab()}
+ if(probs.length)alert('Не добавлено: '+probs.slice(0,3).join('; ')+(probs.length>3?' и ещё '+(probs.length-3):''));
+}
+let mCls='',mSubj='',mTerm=null;
+function renderMonitTab(){
+ const el=document.getElementById('atab');
+ if(mTerm==null)mTerm=curTermIdx();
+ if(!mCls)mCls=DB.classes[0]||'';
+ if(!mSubj)mSubj=DB.subjects[0]||'';
+ if(!DB.classes.length||!DB.subjects.length){el.innerHTML='<div class="card"><h3>📊 Журналы классов</h3><p class="hint">Сначала добавьте классы и предметы.</p></div>';return}
+ const term=DB.terms[mTerm],ro=termReadonly(mTerm);
+ const studs=DB.students.filter(s=>s.cls===mCls);
+ const dates=termDates(mCls,mSubj,term);
+ const showFinal=DB.allowFinal&&!ro,showYear=DB.allowYear&&!ro;
+ let h='<div class="card"><h3>📊 Журналы классов</h3><div class="row">'
+ +'<select onchange="mCls=this.value;renderATab()">'+DB.classes.map(c=>'<option '+(c===mCls?'selected':'')+'>'+esc(c)+'</option>').join('')+'</select>'
+ +'<select onchange="mSubj=this.value;renderATab()">'+DB.subjects.map(s=>'<option '+(s===mSubj?'selected':'')+'>'+esc(s)+'</option>').join('')+'</select>'
+ +'<select onchange="mTerm=+this.value;renderATab()">'+pickTermsHtml(mTerm)+'</select></div>'
+ +(studs.length?'':'<p class="hint">В классе нет учеников.</p>')
+ +(dates.length?'':'<p class="hint">У этого предмета нет уроков в расписании класса на выбранную четверть.</p>')
+ +'<p class="hint">Просмотр без права изменения: оценки, темы уроков и домашние задания видны, редактировать нельзя.</p></div>';
+ if(studs.length&&dates.length){
+  h+='<div class="card"><h3>📖 '+esc(mSubj)+' · '+esc(mCls)+' · '+TNUM[mTerm]+' четверть</h3><div class="jwrap"><table class="jgrid"><tr><th class="name">Ученик</th>';
+  h+=dates.map(d=>{const les=DB.lessons[mCls+'|'+d+'|'+mSubj]||{};const tip=(les.topic?'Тема: '+les.topic:'')+(les.hw?(les.topic?' · ':'')+'ДЗ: '+les.hw:'');return '<th class="th-d"'+(tip?' title="'+esc(tip)+'"':'')+'>'+fmtDate(d)+(les.hw?'<div class="hwflag">🏠</div>':'')+'</th>'}).join('');
+  h+='<th class="fcol">Ср. балл</th>'+(showFinal?'<th class="fcol">Итог</th>':'')+(showYear?'<th class="fcol">Год</th>':'')+'</tr>';
+  h+=studs.map(s=>{
+   let row='<tr><td class="name">'+esc(s.name)+'</td>';
+   row+=dates.map(d=>{const gr=DB.grades[mCls+'|'+d+'|'+mSubj+'|'+s.id]||{};return '<td>'+(gr.g?'<span class="g">'+esc(gr.g)+'</span>':'<span class="gempty">·</span>')+'</td>'}).join('');
+   const av=avgOf(dates.map(dd=>(DB.grades[mCls+'|'+dd+'|'+mSubj+'|'+s.id]||{}).g).filter(Boolean));
+   row+='<td class="fcol">'+(av?'<span class="g">'+av+'</span>':'<span class="gempty">·</span>')+'</td>';
+   if(showFinal){const f=DB.finals[mCls+'|'+mSubj+'|'+s.id+'|'+term.n];row+='<td class="fcol">'+(f?'<span class="g">'+f+'</span>':'<span class="gempty">·</span>')+'</td>'}
+   if(showYear){const yr=DB.years[mCls+'|'+mSubj+'|'+s.id];row+='<td class="fcol">'+(yr?'<span class="g">'+yr+'</span>':'<span class="gempty">·</span>')+'</td>'}
+   return row+'</tr>'}).join('');
+  h+='</table></div></div>';
+ }
+ el.innerHTML=h;
+}
+function editTeacher(id){editTeacherModal(id)}
+function addTeacher(){
+ const name=document.getElementById('tName').value.trim();
+ if(!name){alert('Введите ФИО учителя');return}
+ newTName=name;editTeacherModal(null);
+}
+function editTeacherModal(id){
+ const t=id?DB.teachers.find(x=>x.id===id):{name:newTName,subjects:[],classes:[]};
+ modal('<h3>'+(id?'✎ ':'➕ ')+esc(t.name)+'</h3><p class="hint">Предметы (не более 10):</p>'
+ +'<div class="checks" id="sChecks">'+DB.subjects.map(s=>'<label><input type="checkbox" value="'+esc(s)+'" '+(t.subjects.includes(s)?'checked':'')+' onchange="subLimit(this)"><span class="chip">'+esc(s)+'</span></label>').join('')+'</div>'
+ +'<p class="hint" style="margin-top:10px">Классы преподавания (не более 15):</p>'
+ +'<div class="checks" id="cChecks">'+DB.classes.map(c=>'<label><input type="checkbox" value="'+esc(c)+'" '+(t.classes.includes(c)?'checked':'')+' onchange="tcLimit(this)"><span class="chip">'+esc(c)+'</span></label>').join('')+'</div>'
+ +'<div class="row"><button class="btn prime" onclick="saveTeacher('+(id===null?'null':'\''+id+'\'')+')">Сохранить</button><button class="btn" onclick="closeModal()">Отмена</button></div>');
+}
+function subLimit(cb){
+ const n=document.querySelectorAll('#sChecks input[type=checkbox]:checked').length;
+ if(n>10){cb.checked=false;alert('Учителю можно назначить не более 10 предметов')}
+}
+function tcLimit(cb){
+ const n=document.querySelectorAll('#cChecks input[type=checkbox]:checked').length;
+ if(n>15){cb.checked=false;alert('Учителю можно назначить не более 15 классов')}
+}
+function saveTeacher(id){
+ const subs=Array.from(document.querySelectorAll('#sChecks input[type=checkbox]:checked')).map(i=>i.value);
+ const classes=Array.from(document.querySelectorAll('#cChecks input[type=checkbox]:checked')).map(i=>i.value).sort(byClass);
+ if(id){const t=DB.teachers.find(x=>x.id===id);t.subjects=subs;t.classes=classes;save();closeModal();renderATab();return}
+ DB.teachers.push({id:uid(),name:newTName,code:genCode(),subjects:subs,classes:classes});save();closeModal();renderATab();
+}
+function delTeacher(id){if(confirm('Удалить учителя?')){DB.teachers=DB.teachers.filter(t=>t.id!==id);Object.keys(DB.schedule||{}).forEach(c=>{Object.keys(DB.schedule[c]||{}).forEach(d=>{DB.schedule[c][d]=DB.schedule[c][d].map(x=>{if(typeof x==='string')return x;return x.t===id?Object.assign({},x,{t:''}):x})})});if(DB.session&&DB.session.role==='teacher'&&DB.session.id===id)DB.session=null;save();renderATab()}}
+function normClass(s){s=s.trim().toUpperCase().replace(/\s+/g,'').replace('Ё','Е');const m=s.match(/^(\d{1,2})([А-Я])$/);return m?m[1]+m[2]:null}
+function addClassesModal(){
+ modal('<h3>🏫 Добавить классы</h3><p class="hint">Введите классы через запятую, например: <b>5А, 5Б, 6В</b>. Литера — русская буква (А, Б, В, Г...).</p>'
+ +'<textarea id="clsIn" rows="4" style="width:100%;margin:10px 0" placeholder="5А, 5Б, 6В"></textarea>'
+ +'<div class="row"><button class="btn prime" onclick="saveClasses()">Добавить</button><button class="btn" onclick="closeModal()">Отмена</button></div><div id="clsErr" class="err"></div>');
+}
+function saveClasses(){
+ const raw=document.getElementById('clsIn').value;
+ const parts=raw.split(/[,;\n]+/).map(x=>x.trim()).filter(Boolean);
+ const good=[],bad=[];
+ parts.forEach(p=>{const n=normClass(p);if(n&&!good.includes(n))good.push(n);else if(!n)bad.push(p)});
+ if(good.length){DB.classes=DB.classes.concat(good.filter(c=>!DB.classes.includes(c))).sort(byClass);save();closeModal();renderAdmin()}
+ else document.getElementById('clsErr').textContent='Не удалось распознать классы. Пример правильного ввода: 5А, 5Б, 6В'+(bad.length?' (проблемные: '+bad.join(', ')+')':'');
+}
+function delClass(c){
+ if(DB.students.some(s=>s.cls===c)){alert('В классе есть ученики — сначала переведите или удалите их.');return}
+ if(!confirm('Удалить класс '+c+'?'))return;
+ DB.classes=DB.classes.filter(x=>x!==c);
+ DB.teachers.forEach(t=>t.classes=t.classes.filter(x=>x!==c));
+ delete DB.schedule[c];save();renderATab();
+}
+function addStudent(cls){
+ modal('<h3>➕ Новый ученик — класс '+esc(cls)+'</h3>'
+ +'<div class="row"><input id="stName" placeholder="ФИО ученика" style="flex:1;min-width:200px"></div>'
+ +'<p class="hint">Код входа сгенерируется автоматически.</p>'
+ +'<div class="row"><button class="btn prime" onclick="doAddStudent(\''+esc(cls)+'\')">Добавить</button><button class="btn" onclick="closeModal()">Отмена</button></div>');
+ const el0=document.getElementById('stName');if(el0&&el0.focus)el0.focus();
+}
+function doAddStudent(cls){
+ const v=document.getElementById('stName').value.trim();if(!v)return;
+ DB.students.push({id:uid(),name:v,cls:cls,code:genCode()});save();closeModal();renderATab();
+}
+
+function moveStudent(id){
+ const s=DB.students.find(x=>x.id===id);
+ modal('<h3>✎ '+esc(s.name)+'</h3><p class="hint">Новый класс:</p><select id="mvCls" style="width:100%;margin:10px 0">'+DB.classes.map(c=>'<option '+(c===s.cls?'selected':'')+'>'+esc(c)+'</option>').join('')+'</select>'
+ +'<div class="row"><button class="btn prime" onclick="doMove(\''+id+'\')">Сохранить</button><button class="btn" onclick="closeModal()">Отмена</button></div>');
+}
+function doMove(id){const s=DB.students.find(x=>x.id===id);s.cls=document.getElementById('mvCls').value;save();closeModal();renderATab()}
+function delStudent(id){
+ if(!confirm('Удалить ученика? Его оценки и связь с родителем будут удалены.'))return;
+ DB.students=DB.students.filter(s=>s.id!==id);
+ DB.parents.forEach(p=>{if(p.child===id)p.child=''});
+ Object.keys(DB.grades).forEach(k=>{if(k.split('|')[3]===id)delete DB.grades[k]});
+ save();renderATab();
+}
+function addParent(cls){
+ const kids=DB.students.filter(s=>s.cls===cls);
+ if(!kids.length){modal('<h3>Класс '+esc(cls)+'</h3><p class="hint">В этом классе пока нет учеников — сначала добавьте ученика.</p><div class="row"><button class="btn" onclick="closeModal()">Закрыть</button></div>');return}
+ modal('<h3>➕ Новый родитель — класс '+esc(cls)+'</h3>'
+ +'<div class="row"><input id="pName" placeholder="ФИО родителя" style="flex:1;min-width:180px"></div>'
+ +'<div class="row"><span class="hint" style="margin:0">Ребёнок:</span><select id="pChild">'+kids.map(s=>'<option value="'+s.id+'">'+esc(s.name)+'</option>').join('')+'</select></div>'
+ +'<p class="hint">Родитель по своему коду увидит дневник выбранного ребёнка.</p>'
+ +'<div class="row"><button class="btn prime" onclick="doAddParent()">Добавить</button><button class="btn" onclick="closeModal()">Отмена</button></div>');
+ const el0=document.getElementById('pName');if(el0&&el0.focus)el0.focus();
+}
+function doAddParent(){
+ const v=document.getElementById('pName').value.trim(),ch=document.getElementById('pChild').value;
+ if(!v)return;
+ DB.parents.push({id:uid(),name:v,child:ch,code:genCode()});save();closeModal();renderATab();
+}
+
+function editParent(id){
+ const p=DB.parents.find(x=>x.id===id);
+ modal('<h3>✎ '+esc(p.name)+'</h3><p class="hint">Ребёнок:</p><select id="epChild" style="width:100%;margin:10px 0">'+DB.students.map(s=>'<option value="'+s.id+'" '+(s.id===p.child?'selected':'')+'>'+esc(s.name)+' ('+esc(s.cls)+')</option>').join('')+'</select>'
+ +'<div class="row"><button class="btn prime" onclick="doEditParent(\''+id+'\')">Сохранить</button><button class="btn" onclick="closeModal()">Отмена</button></div>');
+}
+function doEditParent(id){const p=DB.parents.find(x=>x.id===id);p.child=document.getElementById('epChild').value;save();closeModal();renderATab()}
+function delParent(id){if(confirm('Удалить родителя?')){DB.parents=DB.parents.filter(p=>p.id!==id);save();renderATab()}}
+function addSubject(){const v=document.getElementById('sbNew').value.trim();if(!v)return;if(DB.subjects.includes(v)){alert('Такой предмет уже есть');return}DB.subjects.push(v);save();renderATab()}
+function delSubject(s){
+ if(!confirm('Удалить предмет «'+s+'»?'))return;
+ DB.subjects=DB.subjects.filter(x=>x!==s);
+ DB.teachers.forEach(t=>{t.subjects=(t.subjects||[]).filter(x=>x!==s)});if(tSubj===s)tSubj='';
+ Object.keys(DB.schedule).forEach(c=>{const d=DB.schedule[c];Object.keys(d).forEach(day=>{d[day]=d[day].filter(x=>(typeof x==='string'?x:(x&&x.s||''))!==s)})});
+ save();renderATab();
+}
+function addLesson(){
+ const cls=document.getElementById('scCls').value,day=document.getElementById('scDay').value,subj=document.getElementById('scSubj').value;
+ const tsel=document.getElementById('scTch');const tch=tsel?tsel.value:'';
+ DB.schedule[cls]=DB.schedule[cls]||{};DB.schedule[cls][day]=DB.schedule[cls][day]||[];
+ DB.schedule[cls][day].push({s:subj,t:tch});save();renderATab();
+}
+function delLesson(i){DB.schedule[scCls][scDay].splice(i,1);save();renderATab()}
+function setLessonTeacher(i,v){
+ const arr=(DB.schedule[scCls]||{})[scDay]||[];const les=arr[i];if(!les)return;
+ if(typeof les==='string')DB.schedule[scCls][scDay][i]={s:les,t:v||''};
+ else DB.schedule[scCls][scDay][i]=Object.assign({},les,{t:v||''});
+ save();renderATab();
+}
+function pickLessonTeacher(i){
+ const arr=(DB.schedule[scCls]||{})[scDay]||[];const les=arr[i];if(!les)return;
+ const subj=typeof les==='string'?les:(les&&les.s||'');const tid=(les&&les.t)?les.t:'';
+ modal('<h3>✏ Учитель урока</h3><p class="hint">'+esc(subj)+' · '+esc(scCls)+' · '+DAYS[+scDay-1]+'</p>'
+  +'<select id="pkTch" style="width:100%"><option value="">— учитель —</option>'+DB.teachers.map(t=>'<option value="'+t.id+'"'+(tid===t.id?' selected':'')+'>'+esc(t.name)+'</option>').join('')+'</select>'
+  +'<div class="row" style="margin-top:12px"><button class="btn prime" onclick="saveLessonTeacher('+i+')">Сохранить</button><button class="btn" onclick="closeModal()">Отмена</button></div>');
+}
+function saveLessonTeacher(i){const v=document.getElementById('pkTch').value;setLessonTeacher(i,v);closeModal()}
+function computeTerm(){const t0=today();let ci=-1;for(let i=0;i<DB.terms.length;i++){if(t0>=DB.terms[i].start&&t0<=DB.terms[i].end)ci=i}if(ci<0)ci=t0<DB.terms[0].start?0:DB.terms.length-1;DB.curTerm=ci;save()}
+function toggleFinal(){DB.allowFinal=!DB.allowFinal;save();renderATab()}
+function toggleYear(){DB.allowYear=!DB.allowYear;save();renderATab()}
+function closeTerm(){
+ if(!confirm('Завершить '+TNUM[curTermIdx()]+' четверть? Журнал перейдёт на следующую, а завершённая будет доступна только для просмотра.'))return;
+ const n=DB.terms[curTermIdx()].n;
+ if(!DB.closedTerms.includes(n))DB.closedTerms.push(n);
+ DB.allowFinal=false;
+ if(curTermIdx()<DB.terms.length-1)DB.curTerm=curTermIdx()+1;
+ save();renderATab();
+}
+function setTerm(i,f,v){
+ if(!v)return;
+ const t=DB.terms[i],other=f==='start'?t.end:t.start;
+ if(other&&((f==='start'&&v>other)||(f==='end'&&v<other))){alert('Дата начала не может быть позже даты конца четверти');renderATab();return}
+ t[f]=v;save();renderATab();
+}
+
+/* ===== УЧИТЕЛЬ (клеточный журнал) ===== */
+let tCls='',tTerm=null,tDay='',tSubj='',newTName='',tTab='journal';
+function curTermIdx(){return DB.curTerm==null?0:DB.curTerm}
+function termReadonly(i){return i<curTermIdx()||DB.closedTerms.includes(DB.terms[i].n)}
+function pickTermsHtml(sel){return DB.terms.map((t,i)=>'<option value="'+i+'"'+(i===sel?' selected':'')+'>'+TNUM[i]+' четверть ('+fmtDate(t.start)+' — '+fmtDate(t.end)+')'+(termReadonly(i)?' — закрыта':'')+'</option>').join('')}
+function termDates(cls,subj,term){
+ const res=[],a=new Date(term.start+'T00:00:00'),b=new Date(term.end+'T00:00:00');
+ for(let d=new Date(a);d<=b;d.setDate(d.getDate()+1)){
+  const day=(DB.schedule[cls]||{})[String(((d.getDay()+6)%7)+1)]||[];
+  if(day.some(x=>(typeof x==='string'?x:(x&&x.s)||'')===subj))res.push(iso(d));
+ }
+ return res;
+}
+function renderMySchedule(t){
+ const todayIdx=((new Date().getDay()+6)%7)+1;
+ const found={};let any=false;
+ DAYS.forEach((dn,i)=>{const num=i+1;const items=[];
+  (DB.classes||[]).forEach(c=>{const arr=(DB.schedule[c]||{})[String(num)]||[];arr.forEach((les,j)=>{const tid=les&&les.t?les.t:'';if(tid&&tid===t.id)items.push({cls:c,s:typeof les==='string'?les:(les.s||''),num:j+1})})});
+  if(items.length)any=true;
+  found[num]=items;});
+ let h='<div class="card"><h3>🗓 Моё расписание</h3><p class="hint">Уроки, которые администратор назначил вам во вкладке «Расписание». Сегодняшний день подсвечен.</p></div>';
+ if(!any)h+='<div class="card"><p class="hint">Администратор пока не назначил вам ни одного урока: пусть откроет вкладку «Расписание», выберет день и у каждого урока отметит вас в списке «учитель».</p></div>';
+ else DAYS.forEach((dn,i)=>{const num=i+1,items=found[num];const isT=num===todayIdx;
+  h+='<div class="card'+(isT?' myday':'')+'"><h3>'+dn+(isT?' · сегодня':'')+'</h3>';
+  h+=items.length?'<ol style="margin:6px 0 6px 20px">'+items.map(x=>'<li style="margin:4px 0"><b>'+esc(x.s)+'</b> · класс '+esc(x.cls)+' · '+x.num+'-й урок</li>').join('')+'</ol>':'<p class="hint">Уроков нет.</p>';
+  h+='</div>'});
+ app.innerHTML=h;
+}
+function renderTeacher(){
+ const t=findUser();
+ if(!t){app.innerHTML='<div class="card">Профиль не найден.</div>';return}
+ if(tTerm==null)tTerm=curTermIdx();
+ if(tTab==='sched'){renderMySchedule(t);return}
+ if(tSubj&&!t.subjects.includes(tSubj))tSubj='';
+ if(!tSubj&&t.subjects.length)tSubj=t.subjects[0];
+ const subjCtrl=t.subjects.length>1
+  ?'<select onchange="tSubj=this.value;renderGrid()">'+t.subjects.map(s=>'<option '+(s===tSubj?'selected':'')+'>'+esc(s)+'</option>').join('')+'</select>'
+  :(t.subjects.length?'<span class="badge big">'+esc(tSubj)+'</span>':'<span class="badge big">предмет не выбран</span>');
+ app.innerHTML='<div class="tabs"><button class="tab '+(tTab==='journal'?'active':'')+'" onclick="tTab=\'journal\';renderTeacher()">Журнал</button><button class="tab '+(tTab==='sched'?'active':'')+'" onclick="tTab=\'sched\';renderTeacher()">Моё расписание</button></div><div class="card"><div class="row">'+subjCtrl
+ +'<select id="tCls" onchange="tCls=this.value;renderGrid()">'+t.classes.map(c=>'<option '+(c===tCls?'selected':'')+'>'+esc(c)+'</option>').join('')+'</select>'
+ +'<select onchange="tTerm=+this.value;renderGrid()">'+pickTermsHtml(tTerm)+'</select></div>'
+ +(t.subjects.length?'':'<p class="err">Администратор не назначил вам предметы — попросите его выбрать их в карточке учителя.</p>')
+ +'<p class="hint">Клик по клетке — окно с оценкой: список и поле ввода (на телефоне поднимется клавиатура). Клавиатура: цифры 1–5 — черновик оценки, «/» — пара оценок, «н» — не был, Enter — записать, Esc — отменить, Delete — очистить. Тема урока и домашнее задание — в отдельных полях над таблицей. Наведите курсор на дату — покажется тема урока и ДЗ; на телефоне удерживайте ячейку даты. Клик по дате — работа на уроке и комментарии. Последняя графа — средний балл по текущим оценкам.</p></div>'
+ +'<div id="jbox"></div>';
+ if(!tCls&&t.classes.length)tCls=t.classes[0];
+ renderGrid();
+}
+function renderGrid(){
+ const box=document.getElementById('jbox'),t=findUser();
+ if(!tCls||!tSubj||tTerm==null){box.innerHTML='';return}
+ const term=DB.terms[tTerm],ro=termReadonly(tTerm);
+ const studs=DB.students.filter(s=>s.cls===tCls);
+ const dates=termDates(tCls,tSubj,term);
+ const showFinal=DB.allowFinal&&!ro;
+ const showYear=DB.allowYear&&!ro;
+ let top='<div class="card"><h3>📝 Тема урока и домашнее задание</h3>';
+ if(dates.length){
+  if(!tDay||!dates.includes(tDay))tDay=dates.find(d=>d>=today())||dates[dates.length-1];
+  const les0=DB.lessons[tCls+'|'+tDay+'|'+tSubj]||{};
+  top+='<div class="row" style="margin-top:6px"><span class="hint" style="margin:0">Дата урока:</span><select onchange="tDay=this.value;renderGrid()">'+dates.map(d=>'<option value="'+d+'"'+(d===tDay?' selected':'')+'>'+fmtDate(d)+'</option>').join('')+'</select></div>'
+  +(ro?'<p class="hint" style="margin:8px 0 0">Тема: '+(les0.topic?esc(les0.topic):'—')+' · Домашнее задание: '+(les0.hw?esc(les0.hw):'—')+'</p>'
+   :'<div class="row" style="margin-top:8px"><input id="tTopic" placeholder="Что пройдено на уроке (тема)" style="flex:2;min-width:220px" value="'+esc(les0.topic||'')+'">'
+   +'<input id="tHw" placeholder="Домашнее задание" style="flex:2;min-width:220px" value="'+esc(les0.hw||'')+'">'
+   +'<button class="btn prime" onclick="saveTopLesson()">Сохранить</button></div>');
+ }else top+='<p class="hint">У этого предмета нет уроков в расписании на выбранную четверть.</p>';
+ top+='</div>';
+ let h=top+'<div class="card"><h3>📖 '+esc(tSubj)+' · '+esc(tCls)+' · '+TNUM[tTerm]+' четверть</h3>';
+ if(!studs.length)h+='<p class="hint">В этом классе пока нет учеников.</p>';
+ if(!dates.length)h+='<p class="hint">У этого предмета нет уроков в расписании этого класса на выбранную четверть. Попросите администратора добавить урок в «Расписание».</p>';
+ if(studs.length&&dates.length){
+  h+='<div class="jwrap"><table class="jgrid"><tr><th class="name">Ученик</th>'
+  +dates.map(d=>{
+   const les=DB.lessons[tCls+'|'+d+'|'+tSubj]||{};
+   const tip=(les.topic?'Тема: '+les.topic:'')+(les.hw?(les.topic?' · ':'')+'ДЗ: '+les.hw:'');
+   return '<th class="th-d" '+(ro?'':'onclick="openDay(\''+d+'\')"')+(tip?' title="'+esc(tip)+'"':'')+' ontouchstart="dayPressStart(event,\''+d+'\')" ontouchend="dayPressEnd(event)" ontouchmove="dayPressEnd(event)">'+fmtDate(d)+(les.hw?'<div class="hwflag">🏠</div>':'')+'</th>';
+  }).join('')
+  +'<th class="fcol">Ср. балл</th>'+(showFinal?'<th class="fcol">Итог</th>':'')+(showYear?'<th class="fcol">Год</th>':'')+'</tr>';
+  h+=studs.map(s=>{
+   let row='<tr><td class="name">'+esc(s.name)+'</td>';
+   row+=dates.map(d=>{
+    const gr=DB.grades[tCls+'|'+d+'|'+tSubj+'|'+s.id]||{};
+    const v=gr.g;
+    const isD=draft&&draft.sid===s.id&&draft.d===d;
+    const dv=isD?draft.v:v;
+    const attrs=ro?'':' tabindex="0" data-f="'+s.id+'|'+d+'" onclick="cellTap(event,\''+s.id+'\',\''+d+'\')" onkeydown="gridKey(event,\''+s.id+'\',\''+d+'\')"'+(isD?' class="draftcell"':'');
+    return '<td'+attrs+'>'+(dv?'<span class="g '+gcls(dv)+'">'+esc(dv)+'</span>':'<span class="gempty">·</span>')+'</td>';
+   }).join('');
+   const av=avgOf(dates.map(dd=>(DB.grades[tCls+'|'+dd+'|'+tSubj+'|'+s.id]||{}).g).filter(Boolean));
+   row+='<td class="fcol">'+(av?'<span class="g">'+av+'</span>':'<span class="gempty">·</span>')+'</td>';
+   if(showFinal){
+    const f=DB.finals[tCls+'|'+tSubj+'|'+s.id+'|'+term.n];
+    row+='<td class="fcol" tabindex="0" onclick="pickF(event,\''+s.id+'\')" onkeydown="gridKeyF(event,\''+s.id+'\')">'+(f?'<span class="g '+gcls(f)+'">'+f+'</span>':'<span class="gempty">·</span>')+'</td>';
+   }
+   if(showYear){
+    const yr=DB.years[tCls+'|'+tSubj+'|'+s.id];
+    row+='<td class="fcol" tabindex="0" onclick="pickY(event,\''+s.id+'\')" onkeydown="gridKeyY(event,\''+s.id+'\')">'+(yr?'<span class="g '+gcls(yr)+'">'+yr+'</span>':'<span class="gempty">·</span>')+'</td>';
+   }
+   return row+'</tr>';
+  }).join('');
+  h+='</table></div>';
+ }
+ h+=ro?'<p class="hint">Четверть закрыта — журнал доступен только для просмотра.</p>':'<p class="hint">Оценка — переключатель: выбрать ту же ещё раз или ✕ — убрать. Правка — черновиком: синяя рамка, записывается при переходе к другой клетке или Enter, Esc — отменить. Клавиши: 1–5, «н» — не был, Delete — очистить.</p>';
+ h+='</div>';
+ box.innerHTML=h;
+ if(lastFocus){const td=box.querySelector(lastFocus.sel);lastFocus=null;if(td&&td.focus)td.focus({preventScroll:true})}
+}
+let gpEl=null,gpCur=null,gpFinal=false,gpYear=false;
+let lastFocus=null;
+let draft=null,gpSid=null,gpD=null,gridStale=false;
+function gradeCountFor(cls,subj,sid,term){
+ let n=0;termDates(cls,subj,term).forEach(d=>{
+  const g=(DB.grades[cls+'|'+d+'|'+subj+'|'+sid]||{}).g;if(!g)return;
+  const gu=String(g).toUpperCase();if(gu==='Н'||gu==='Н/А')return;
+  String(g).split('/').forEach(p=>{p=String(p).trim().toUpperCase();if(p&&p!=='Н'&&p!=='Н/А')n++})});
+ return n;
+}
+function draftStart(sid,d,v){draft={sid:sid,d:d,v:v};renderGrid()}
+function draftCommit(quiet){
+ if(!draft)return;
+ const sid=draft.sid,d=draft.d,v=draft.v;draft=null;
+ setCell(sid,d,v,!!quiet);
+ if(quiet)gridStale=true;
+}
+function draftCancel(){if(draft){draft=null;renderGrid()}}
+function cellTap(ev,sid,d){
+ if(draft&&!(draft.sid===sid&&draft.d===d))draftCommit(true);
+ pickG(ev,sid,d);
+}
+function pickG(ev,sid,d){
+ gpCur=tCls+'|'+d+'|'+tSubj+'|'+sid;gpFinal=false;gpYear=false;gpSid=sid;gpD=d;
+ lastFocus={sel:'[data-f="'+sid+'|'+d+'"]'};
+ showPicker(ev.currentTarget,GRADES.concat(['5/4','4/3','3/2']));
+}
+function pickF(ev,sid){
+ const t=findUser();
+ if(gradeCountFor(tCls,tSubj,sid,DB.terms[tTerm])<3){toast('Нельзя выставить итог: у ученика меньше 3 оценок за четверть по этому предмету');return}
+ gpCur=tCls+'|'+tSubj+'|'+sid+'|'+DB.terms[tTerm].n;gpFinal=true;gpYear=false;
+ lastFocus={sel:'[data-fn="'+sid+'"]'};
+ showPicker(ev.currentTarget,['5','4','3','2','Н/А']);
+}
+function pickY(ev,sid){
+ gpCur=tCls+'|'+tSubj+'|'+sid;gpFinal=false;gpYear=true;
+ lastFocus={sel:'[data-fy="'+sid+'"]'};
+ showPicker(ev.currentTarget,['5','4','3','2']);
+}
+function showPicker(anchor,opts){
+ closePicker();
+ const r=anchor.getBoundingClientRect();
+ const p=document.createElement('div');p.id='gpick';
+ p.innerHTML=opts.map(v=>'<button class="gbtn" onclick="applyG(\''+v+'\')">'+v+'</button>').join('')
+ +'<button class="gbtn" title="Очистить" onclick="applyG(\'X\')">✕</button>'
+ +'<input id="gpinp" maxlength="5" placeholder="···" title="Оценка или пара 5/4" oninput="gpInp(this.value)">';
+ p.style.left=Math.max(8,r.left-10)+'px';p.style.top=(r.bottom+4)+'px';
+ document.body.appendChild(p);gpEl=p;
+ const inp=p.querySelector('#gpinp');if(inp&&inp.focus)inp.focus();
+}
+function gpInp(v){
+ v=(v||'').trim().toLowerCase();
+ if(!v)return;
+ if(gpFinal&&(v==='н/а'||v==='на'||v==='n/a')){applyG('Н/А');return}
+ if(v==='н'||v==='n'){if(!gpFinal&&!gpYear)applyG('Н');return}
+ if(!gpFinal&&!gpYear){
+  const parts=v.split('/');
+  if(parts.length>1&&parts.length<=3&&parts.every(p=>['1','2','3','4','5','н','n'].includes(p))){
+   applyG(parts.map(p=>p==='n'?'Н':p).join('/'));return}}
+ if('12345'.includes(v))applyG(v);
+}
+
+function applyG(v){
+ const fracOk=/^(?:[1-5нНnN])(?:\/(?:[1-5нНnN])){1,2}$/.test(v);
+ if(gpFinal){if(v!=='X'&&['5','4','3','2','Н/А'].indexOf(v)<0)return}
+ else if(gpYear){if(v!=='X'&&['5','4','3','2'].indexOf(v)<0)return}
+ else if(v!=='X'&&!fracOk&&['5','4','3','2','1','Н'].indexOf(v)<0)return;
+ closePicker();
+ if(gpYear){if(v==='X')delete DB.years[gpCur];else DB.years[gpCur]=v;lastFocus=null;save();renderGrid();return}
+ if(gpFinal){if(v==='X')delete DB.finals[gpCur];else DB.finals[gpCur]=v;lastFocus=null;save();renderGrid();return}
+ if(v==='X'){draft={sid:gpSid,d:gpD,v:'X'};draftCommit();return}
+ draft={sid:gpSid,d:gpD,v:v};renderGrid();
+}
+function closePicker(){if(gpEl){gpEl.remove();gpEl=null}if(gridStale){gridStale=false;renderGrid()}}
+document.addEventListener('click',function(e){if(gpEl&&!gpEl.contains(e.target))closePicker()},true);
+function setCell(sid,d,v,skipRender){
+ const t=findUser(),k=tCls+'|'+d+'|'+tSubj+'|'+sid,cur=DB.grades[k];
+ if(v==='X'||(cur&&cur.g===v))delete DB.grades[k];else DB.grades[k]=Object.assign({},cur,{g:v});
+ lastFocus={sel:'[data-f="'+sid+'|'+d+'"]'};
+ save();if(!skipRender)renderGrid();
+}
+let fracKey=null;
+function gridKey(ev,sid,d){
+ const k=ev.key,cur=DB.grades[tCls+'|'+d+'|'+tSubj+'|'+sid]||{};
+ const mine=draft&&draft.sid===sid&&draft.d===d;
+ const dv=mine?draft.v:cur.g;
+ if(k>='1'&&k<='5'){
+  if(fracKey&&fracKey.sid===sid&&fracKey.d===d){
+   draftStart(sid,d,(dv||'')+'/'+k);fracKey=null;ev.preventDefault();return}
+  draftStart(sid,d,k);ev.preventDefault();return}
+ if(k==='/'){if(dv&&/^[1-5]$/.test(dv))fracKey={sid:sid,d:d};ev.preventDefault();return}
+ if(k==='Escape'){fracKey=null;draftCancel();ev.preventDefault();return}
+ if('нНnN'.includes(k)){draftStart(sid,d,'Н');ev.preventDefault();return}
+ if(k==='Delete'||k==='Backspace'){fracKey=null;
+  if(mine){draft=null;renderGrid();ev.preventDefault();return}
+  draft={sid:sid,d:d,v:'X'};draftCommit();ev.preventDefault();return}
+ if(k==='Enter'){if(mine){draftCommit();ev.preventDefault();return}pickG(ev,sid,d);ev.preventDefault();return}
+ if(k===' '){pickG(ev,sid,d);ev.preventDefault()}
+}
+function gridKeyF(ev,sid){
+ const k=ev.key,t=findUser();
+ if(k>='2'&&k<='5'){if(gradeCountFor(tCls,tSubj,sid,DB.terms[tTerm])<3){toast('Нельзя выставить итог: у ученика меньше 3 оценок за четверть по этому предмету');ev.preventDefault();return}DB.finals[tCls+'|'+tSubj+'|'+sid+'|'+DB.terms[tTerm].n]=k;lastFocus={sel:'[data-fn="'+sid+'"]'};save();renderGrid();ev.preventDefault();return}
+ if(k==='Delete'||k==='Backspace'){delete DB.finals[tCls+'|'+tSubj+'|'+sid+'|'+DB.terms[tTerm].n];lastFocus={sel:'[data-fn="'+sid+'"]'};save();renderGrid();ev.preventDefault()}
+}
+function gridKeyY(ev,sid){
+ const k=ev.key,tk=tCls+'|'+tSubj+'|'+sid;
+ if(k>='2'&&k<='5'){DB.years[tk]=k;lastFocus={sel:'[data-fy="'+sid+'"]'};save();renderGrid();ev.preventDefault();return}
+ if(k==='Delete'||k==='Backspace'){delete DB.years[tk];lastFocus={sel:'[data-fy="'+sid+'"]'};save();renderGrid();ev.preventDefault()}
+}
+let pressTimer=null,pressFired=false;
+function dayPressStart(e,d){pressFired=false;clearTimeout(pressTimer);pressTimer=setTimeout(function(){pressFired=true;openDay(d)},500)}
+function dayPressEnd(e){clearTimeout(pressTimer);pressTimer=null;if(pressFired&&e&&e.cancelable)e.preventDefault()}
+function openDay(d){
+ const t=findUser(),ro=termReadonly(tTerm);
+ const studs=DB.students.filter(s=>s.cls===tCls);
+ const les=DB.lessons[tCls+'|'+d+'|'+tSubj]||{};
+ let h='<h3>📅 '+fmtDate(d)+' · '+esc(tSubj)+' · '+esc(tCls)+'</h3>';
+ h+='<h3>Работа на уроке и комментарии</h3>';
+ h+=studs.length?studs.map(s=>{
+  const gr=DB.grades[tCls+'|'+d+'|'+tSubj+'|'+s.id]||{};
+  return '<div class="lrow"><div style="flex:1">'+esc(s.name)+'</div>'
+  +(ro?'<span class="work">'+(gr.w?'☑ работа на уроке':'')+'</span>'
+    :'<label style="white-space:nowrap"><input type="checkbox" '+(gr.w?'checked':'')+' onchange="setW2(\''+s.id+'\',\''+d+'\',this.checked)"> работа на уроке</label>')
+  +'<input value="'+esc(gr.c||'')+'" placeholder="Комментарий" style="min-width:140px" onchange="setC2(\''+s.id+'\',\''+d+'\',this.value)"></div>';
+ }).join(''):'<p class="hint">В этом классе пока нет учеников.</p>';
+ h+='<div class="row"><button class="btn prime" onclick="closeModal();renderGrid()">Готово</button></div>';
+ modal(h);
+}
+function setW2(sid,d,v){const k=tCls+'|'+d+'|'+tSubj+'|'+sid;DB.grades[k]=Object.assign({},DB.grades[k],{w:v});save()}
+function setC2(sid,d,v){const k=tCls+'|'+d+'|'+tSubj+'|'+sid;DB.grades[k]=Object.assign({},DB.grades[k],{c:v});save()}
+function saveTopLesson(){
+ const t=findUser();
+ if(!tCls||!tSubj||!tDay)return;
+ if(termReadonly(tTerm)){renderGrid();return}
+ const k=tCls+'|'+tDay+'|'+tSubj;
+ DB.lessons[k]=Object.assign({},DB.lessons[k]||{},{topic:document.getElementById('tTopic').value.trim(),hw:document.getElementById('tHw').value.trim()});
+ save();renderGrid();
+}
+
+/* ===== ДНЕВНИК (родитель и ученик) ===== */
+let pwOff=0,pTab='diary',pTerm=null;
+function setPTab(t){pTab=t;renderParent()}
+function shiftWeek(d){pwOff+=d;renderParent()}
+function renderParent(){const p=findUser();
+ if(!p){app.innerHTML='<div class="card">Профиль не найден.</div>';return}
+ const st=DB.students.find(s=>s.id===p.child);
+ renderDiary(st,'Родитель: '+p.name);
+}
+function renderStudent(){renderDiary(findUser(),'Личный дневник')}
+function renderDiary(st,label){
+ if(!st){app.innerHTML='<div class="card">Профиль ученика не найден — обратитесь к администратору.</div>';return}
+ const tabs='<div class="tabs"><button class="tab '+(pTab==='diary'?'active':'')+'" onclick="setPTab(\'diary\')">📖 Дневник</button>'
+ +'<button class="tab '+(pTab==='grades'?'active':'')+'" onclick="setPTab(\'grades\')">📊 Оценки</button>'
+ +'<button class="tab out" onclick="logout()">Выйти</button></div>';
+ const head='<div class="card"><h2>'+(DB.session.role==='student'?'🎓 ':'👪 ')+esc(st.name)+' <span class="badge">'+esc(st.cls)+'</span></h2><p class="hint">'+esc(label)+'</p></div>';
+ let body='';
+ if(pTab==='diary'){
+  const m=monday(pwOff),m2=new Date(m);m2.setDate(m2.getDate()+5);
+  body='<div class="wnav"><button class="btn sm" onclick="shiftWeek(-1)">← Прошлая</button><b>'+fmtDate(iso(m))+' — '+fmtDate(iso(m2))+(pwOff===0?' (эта неделя)':'')+'</b><button class="btn sm" onclick="shiftWeek(1)">Следующая →</button>'+(pwOff!==0?'<button class="btn sm" onclick="pwOff=0;renderParent()">Текущая</button>':'')+'</div>';
+  for(let d=0;d<6;d++){
+   const dt=new Date(m);dt.setDate(dt.getDate()+d);const dIso=iso(dt);
+   const lessons=(DB.schedule[st.cls]||{})[String(d+1)]||[];
+   body+='<div class="card"><h3>'+DAYS[d]+', '+fmtDate(dIso)+'</h3>';
+   if(!lessons.length){body+='<p class="hint">Уроков нет</p>'}
+   lessons.forEach(item=>{const subj=typeof item==='string'?item:(item&&item.s||'');
+    const les=DB.lessons[st.cls+'|'+dIso+'|'+subj]||{};
+    const gr=DB.grades[st.cls+'|'+dIso+'|'+subj+'|'+st.id]||{};
+    body+='<div class="lrow">'+gcell(gr.g)+'<div><b>'+esc(subj)+'</b>'+(gr.w?' <span class="work">☑ работа на уроке</span>':'')
+    +(les.topic?'<div class="hint">Тема: '+esc(les.topic)+'</div>':'')
+    +(les.hw?'<div class="hw">🏠 Домашнее задание: '+esc(les.hw)+'</div>':'')
+    +(gr.c?'<div class="hint" style="color:#d84a3a">Комментарий учителя: '+esc(gr.c)+'</div>':'')+'</div></div>';
+   });
+   body+='</div>';
+  }
+ }else{
+  if(pTerm==null)pTerm=curTermIdx();
+  const term=DB.terms[pTerm];
+  const groups={};
+  Object.keys(DB.grades).forEach(k=>{const parts=k.split('|');if(parts[3]!==st.id)return;
+   if(parts[1]<term.start||parts[1]>term.end)return;
+   (groups[parts[2]]=groups[parts[2]]||[]).push({date:parts[1],g:DB.grades[k].g,w:DB.grades[k].w,c:DB.grades[k].c})});
+  const abs=absSummary(st.id,term);
+  const absCard='<div class="card"><h3>🚫 Пропуски за '+TNUM[pTerm]+' четверть</h3>'
+  +(abs.total?'<p class="big"><b>'+abs.total+'</b> '+absPlural(abs.total)+'</p>'
+   +(Object.keys(abs.by).length?'<div>'+Object.keys(abs.by).sort().map(sn=>'<span class="chip" style="color:#c2413b">'+esc(sn)+': '+abs.by[sn]+'</span>').join('')+'</div>':'')
+   :'<p class="hint">Пропусков нет — молодец!</p>')+'</div>';
+  const keys=Object.keys(groups);
+  body='<div class="card"><div class="row"><b>Четверть:</b><select onchange="pTerm=+this.value;renderParent()">'+pickTermsHtml(pTerm)+'</select></div></div>'
+  +absCard+keys.map(subj=>{
+   const list=groups[subj].sort((a,b)=>a.date.localeCompare(b.date));
+   const nums=list.map(x=>x.g).filter(g=>g!=='Н').map(Number);
+   const avg=nums.length?(nums.reduce((a,b)=>a+b,0)/nums.length).toFixed(2):'—';
+   const fin=DB.finals[st.cls+'|'+subj+'|'+st.id+'|'+term.n];
+   const yr=DB.years?DB.years[st.cls+'|'+subj+'|'+st.id]:null;
+   return '<div class="card"><h3>'+esc(subj)+' <span class="badge">средний: '+avg+'</span>'+(fin?' <span class="g '+gcls(fin)+'" style="margin-left:8px">Итог: '+fin+'</span>':'')+(yr?' <span class="g '+gcls(yr)+'" style="margin-left:8px">Год: '+yr+'</span>':'')+'</h3>'
+   +list.map(x=>'<div class="lrow">'+gcell(x.g)+'<div><span class="hint">'+fmtDate(x.date)+(x.w?' · ☑ работа на уроке':'')+(x.c?' · '+esc(x.c):'')+'</span></div></div>').join('')+'</div>';
+  }).join('')
+  +(keys.length?'':'<div class="card"><p class="hint">В этой четверти оценок пока нет.</p></div>');
+ }
+ app.innerHTML=tabs+head+body;
+}
+
+document.getElementById('btnOut').addEventListener('click',logout);
+render();
+</script>
+</body>
+</html>
